@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f4" media="(prefers-color-scheme: light)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Hx7 Secure Share</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8.5" rx="2.2"/><path d="M6.8 9V6.6a3.2 3.2 0 0 1 6.4 0V9"/></svg></span>
+    <span class="name">Hx7 Secure Share</span>
+    <span class="badge" id="state">Encrypted</span>
+  </div>
+</header>
+<main>
+  <section id="empty" class="screen" hidden>
+    <div class="hero-ico"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg></div>
+    <h1>Nothing to open</h1>
+    <p class="lede">Scan a QR code from Hx7 Smart Notepad to open a shared note here. If you refreshed, scan again: the data leaves the address bar as soon as the page opens.</p>
+  </section>
+
+  <section id="ask" class="screen" hidden>
+    <div class="hero-ico accent"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5M12 14.5v2.2"/></svg></div>
+    <h1>Enter the code</h1>
+    <p class="lede">Type the 8-character code shown on the PC, next to the QR code.</p>
+    <form id="form" autocomplete="off" novalidate>
+      <div class="otp" id="otp">
+        <input id="code" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="one-time-code" spellcheck="false" maxlength="9" aria-label="Share code, 8 characters" aria-describedby="msg">
+        <div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="msg" id="msg" role="alert"></div>
+      <button id="go" class="primary" type="submit">Unlock</button>
+    </form>
+    <p class="fine">Decryption happens on this phone. The note is never uploaded.</p>
+  </section>
+
+  <section id="view" hidden>
+    <div class="note-head">
+      <h1 id="title"></h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div id="lines" class="stack"></div>
+    <div class="actions">
+      <button id="all" class="primary" type="button">Copy all</button>
+      <button id="close" class="secondary" type="button">Close and erase</button>
+    </div>
+    <p class="fine">Decrypted on this device only. Closing erases it from this page.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="share.js"></script>
+</body>
+</html>
