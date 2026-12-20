@@ -63,16 +63,20 @@
   }
 
   function piece(p) {
-    var m = /^2([1-8])([1-8])(\d{6})(\d+)$/.exec(p);
-    if (!m || +m[1] > +m[2]) return null;
-    return { i: +m[1], n: +m[2], id: m[3], digits: m[4] };
+    var m = /^([23])([1-8])([1-8])(\d{6})([0-9A-Za-z_-]+)$/.exec(p);
+    if (!m || +m[2] > +m[3] || (m[1] === '2' && /\D/.test(m[5]))) return null;
+    return { k: m[1], i: +m[2], n: +m[3], id: m[4], digits: m[5] };
+  }
+
+  function decode(k, data) {
+    try { return k === '2' ? fromDigits(data) : b64(data); } catch (e) { return null; }
   }
 
   function joinParts(rec) {
     var all = '';
     var chunks = [];
     for (var i = 1; i <= rec.n; i++) {
-      var b = fromDigits(rec.p[i] || '');
+      var b = decode(rec.k || '2', rec.p[i] || '');
       if (!b) return null;
       chunks.push(b);
     }
@@ -97,10 +101,10 @@
   }
 
   function parse(p) {
-    if (p.charAt(0) === '2') {
+    if (p.charAt(0) === '2' || p.charAt(0) === '3') {
       var one = piece(p);
       if (!one || one.n !== 1) return null;
-      try { return boxOf(fromDigits(one.digits)); } catch (e) { return null; }
+      return boxOf(decode(one.k, one.digits));
     }
     var parts = p.split('.');
     if (parts.length !== 4 || parts[0] !== '1') return null;
@@ -269,7 +273,7 @@
     var key = STORE + multi.id;
     var rec = null;
     try { rec = JSON.parse(ls.getItem(key)); } catch (e) { rec = null; }
-    if (!rec || rec.n !== multi.n || typeof rec.p !== 'object') rec = { n: multi.n, at: Date.now(), p: {} };
+    if (!rec || rec.n !== multi.n || (rec.k || '2') !== multi.k || typeof rec.p !== 'object') rec = { k: multi.k, n: multi.n, at: Date.now(), p: {} };
     rec.p[multi.i] = multi.digits;
     rec.at = Date.now();
     var have = function (r) { var c = 0; for (var i = 1; i <= r.n; i++) if (r.p[i]) c++; return c; };
