@@ -15,6 +15,7 @@
   var shown = null;
 
   if (payload) history.replaceState(null, '', location.pathname + location.search);
+  window.addEventListener('hashchange', function () { if (location.hash.length > 1) location.reload(); });
 
   function svg(name) {
     var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
