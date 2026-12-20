@@ -35,6 +35,11 @@ main{max-width:520px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-i
 .hero-ico svg{width:26px;height:26px}
 h1{font:650 28px/1.15 var(--display);letter-spacing:-.022em;margin:0 0 8px;word-break:break-word}
 .lede{margin:0 0 28px;color:var(--text-2);font-size:16px;line-height:1.55}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:0 0 22px}
+.part{height:54px;border-radius:12px;background:var(--surface);border:1.5px dashed var(--line-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 15px/1 var(--mono);color:var(--text-3)}
+.part small{font:500 11px/1 var(--sans);letter-spacing:.01em}
+.part.ok{border-style:solid;border-color:color-mix(in srgb,var(--ok) 55%,var(--line));color:var(--text);background:color-mix(in srgb,var(--ok) 9%,var(--surface))}
+.part.ok small{color:var(--ok)}
 .fine{margin:22px 0 0;font-size:13px;color:var(--text-3);text-align:center;line-height:1.5}
 
 .otp{position:relative}

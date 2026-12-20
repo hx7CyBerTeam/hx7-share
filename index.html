@@ -27,6 +27,15 @@
     <p class="lede">Scan a QR code from Hx7 Smart Notepad to open a shared note here. If you refreshed, scan again: the data leaves the address bar as soon as the page opens.</p>
   </section>
 
+  <section id="collect" class="screen" hidden>
+    <div class="hero-ico accent"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg></div>
+    <h1 id="c-title">Scan the next QR code</h1>
+    <p class="lede" id="c-lede"></p>
+    <div class="parts" id="parts" aria-label="Parts received"></div>
+    <button id="discard" class="secondary" type="button">Discard and start over</button>
+    <p class="fine">Each part stays encrypted on this phone until the last one arrives. Parts older than an hour are removed.</p>
+  </section>
+
   <section id="ask" class="screen" hidden>
     <div class="hero-ico accent"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5M12 14.5v2.2"/></svg></div>
     <h1>Enter the code</h1>
