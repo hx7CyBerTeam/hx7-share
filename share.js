@@ -15,7 +15,6 @@
   var shown = null;
 
   if (payload) history.replaceState(null, '', location.pathname + location.search);
-  window.addEventListener('hashchange', function () { if (location.hash.length > 1) location.reload(); });
 
   function svg(name) {
     var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -260,77 +259,99 @@
     document.title = 'Hx7 Secure Share';
   }
 
-  if (typeof BigInt === 'undefined' && payload.charAt(0) === '2') payload = '';
-  var multi = payload ? piece(payload) : null;
-  if (multi && multi.n > 1) {
-    var ls = storage();
+  var box = null;
+  var ls = null;
+  var key = '';
+  var rec = null;
+  var collecting = false;
+  var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function have(r) { var c = 0; for (var i = 1; i <= r.n; i++) if (r.p[i]) c++; return c; }
+
+  function only(id) {
+    ['empty', 'collect', 'ask', 'view'].forEach(function (s) { $(s).hidden = s !== id; });
+  }
+
+  function showEmpty(title, lede) {
+    collecting = false;
+    only('empty');
+    if (title) $('empty').querySelector('h1').textContent = title;
+    if (lede) $('empty').querySelector('.lede').textContent = lede;
+  }
+
+  function paintParts(r, fresh, gone) {
+    var got = have(r);
+    var done = got >= r.n;
+    $('c-title').textContent = gone ? 'Opened in another tab' : done ? 'All parts received' : 'Scan the next QR code';
+    $('c-lede').textContent = gone ? 'All parts arrived in another tab. You can close this one.' : done ? 'Opening the code screen…' : 'Part ' + fresh + ' saved — ' + got + ' of ' + r.n + ' received. Scan the remaining codes on the PC, in any order.';
+    var grid = $('parts');
+    if (grid.children.length !== r.n) {
+      grid.replaceChildren();
+      for (var i = 1; i <= r.n; i++) grid.append(h('div', 'part'));
+    }
+    for (var k = 1; k <= r.n; k++) {
+      var c = grid.children[k - 1];
+      var ok = !!r.p[k];
+      c.classList.toggle('ok', ok);
+      c.replaceChildren(document.createTextNode(String(k)), h('small', '', ok ? 'Saved' : 'Waiting'));
+    }
+    var f = fresh ? grid.children[fresh - 1] : null;
+    if (f && !reduced) { f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
+    $('collect').classList.toggle('done', done);
+    $('discard').hidden = gone || done;
+    $('state').textContent = got + ' / ' + r.n;
+    $('state').classList.toggle('open', done);
+  }
+
+  function take(m) {
+    if (!ls) ls = storage();
     if (!ls) {
-      $('empty').hidden = false;
-      $('empty').querySelector('h1').textContent = 'Private tab';
-      $('empty').querySelector('.lede').textContent = 'This note comes in ' + multi.n + ' QR codes. Private browsing can\u2019t hold the parts — scan them in a normal tab.';
+      showEmpty('Private tab', 'This note comes in ' + m.n + ' QR codes. Private browsing can’t hold the parts — scan them in a normal tab.');
       return;
     }
     purge(ls);
-    var key = STORE + multi.id;
-    var rec = null;
-    try { rec = JSON.parse(ls.getItem(key)); } catch (e) { rec = null; }
-    if (!rec || rec.n !== multi.n || (rec.k || '2') !== multi.k || typeof rec.p !== 'object') rec = { k: multi.k, n: multi.n, at: Date.now(), p: {} };
-    rec.p[multi.i] = multi.digits;
+    if (key !== STORE + m.id || !rec) {
+      key = STORE + m.id;
+      try { rec = JSON.parse(ls.getItem(key)); } catch (e) { rec = null; }
+    }
+    if (!rec || rec.n !== m.n || (rec.k || '2') !== m.k || typeof rec.p !== 'object') rec = { k: m.k, n: m.n, at: Date.now(), p: {} };
+    rec.p[m.i] = m.digits;
     rec.at = Date.now();
-    var have = function (r) { var c = 0; for (var i = 1; i <= r.n; i++) if (r.p[i]) c++; return c; };
+    only('collect');
+    collecting = true;
+    paintParts(rec, m.i, false);
     if (have(rec) < rec.n) {
       try { ls.setItem(key, JSON.stringify(rec)); } catch (e) { /* full */ }
-      var collect = function (r, gone) {
-        $('collect').hidden = false;
-        var got = have(r);
-        $('c-title').textContent = gone ? 'Opened in another tab' : 'Scan the next QR code';
-        $('c-lede').textContent = gone ? 'All parts arrived in another tab. You can close this one.' : 'Part ' + multi.i + ' saved \u2014 ' + got + ' of ' + r.n + ' received. Scan the remaining codes on the PC, in any order.';
-        var grid = $('parts');
-        grid.replaceChildren();
-        for (var i = 1; i <= r.n; i++) {
-          var c = h('div', 'part' + (r.p[i] ? ' ok' : ''));
-          c.append(document.createTextNode(String(i)), h('small', '', r.p[i] ? 'Saved' : 'Waiting'));
-          grid.append(c);
-        }
-        $('discard').hidden = !!gone;
-      };
-      collect(rec, false);
-      $('state').textContent = have(rec) + ' / ' + rec.n;
-      $('discard').addEventListener('click', function () {
-        ls.removeItem(key);
-        $('collect').hidden = true;
-        $('empty').hidden = false;
-        $('empty').querySelector('h1').textContent = 'Parts discarded';
-        $('empty').querySelector('.lede').textContent = 'Nothing is left on this phone. Scan the first QR code again to restart.';
-        $('state').textContent = 'Erased';
-      });
-      window.addEventListener('storage', function (e) {
-        if (e.key !== key) return;
-        if (e.newValue === null) { collect(rec, true); return; }
-        try { var r = JSON.parse(e.newValue); if (r && r.n === rec.n) { rec = r; collect(rec, false); $('state').textContent = have(rec) + ' / ' + rec.n; } } catch (er) { /* ignore */ }
-      });
       return;
     }
     ls.removeItem(key);
+    collecting = false;
     var joined = joinParts(rec);
-    payload = joined ? 'joined' : payload;
-    var box = joined;
-  } else {
-    var box = payload ? parse(payload) : null;
-  }
-  if (!box) {
-    $('empty').hidden = false;
-    if (payload) $('empty').querySelector('.lede').textContent = 'This link is damaged or incomplete. Scan the QR code again and hold the phone steady.';
-    return;
-  }
-  if (!window.crypto || !crypto.subtle || typeof DecompressionStream === 'undefined') {
-    $('empty').hidden = false;
-    $('empty').querySelector('h1').textContent = 'Browser too old';
-    $('empty').querySelector('.lede').textContent = 'Update your phone browser (Safari 16.4+ or Chrome 80+), then scan again.';
-    return;
+    rec = null;
+    if (!joined) { showEmpty('Parts don’t match', 'These codes belong to different shares. Create new codes on the PC and scan them again.'); return; }
+    box = joined;
+    if (reduced) { ask(); return; }
+    setTimeout(function () {
+      var c = $('collect');
+      c.classList.add('leave');
+      setTimeout(function () { c.classList.remove('leave', 'done'); ask(); }, 280);
+    }, 700);
   }
 
-  $('ask').hidden = false;
+  function route(p) {
+    if (shown) wipe();
+    if (typeof BigInt === 'undefined' && p.charAt(0) === '2') p = '';
+    var m = p ? piece(p) : null;
+    if (m && m.n > 1) { take(m); return; }
+    var b = p ? parse(p) : null;
+    if (!b) {
+      showEmpty('Nothing to open', p ? 'This link is damaged or incomplete. Scan the QR code again and hold the phone steady.' : 'Scan a QR code from Hx7 Smart Notepad to open a shared note here. If you refreshed, scan again: the data leaves the address bar as soon as the page opens.');
+      return;
+    }
+    box = b;
+    ask();
+  }
+
   var input = $('code');
   var otp = $('otp');
   var cells = Array.prototype.slice.call(otp.querySelectorAll('.cells i'));
@@ -347,6 +368,23 @@
     return v;
   }
 
+  function ask() {
+    if (!window.crypto || !crypto.subtle || typeof DecompressionStream === 'undefined') {
+      showEmpty('Browser too old', 'Update your phone browser (Safari 16.4+ or Chrome 80+), then scan again.');
+      return;
+    }
+    only('ask');
+    var a = $('ask');
+    if (!reduced) { a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); }
+    $('state').textContent = 'Encrypted';
+    $('state').classList.remove('open');
+    input.value = '';
+    msg.textContent = '';
+    otp.classList.remove('bad');
+    paint();
+    input.focus();
+  }
+
   input.addEventListener('focus', function () { otp.classList.add('focus'); });
   input.addEventListener('blur', function () { otp.classList.remove('focus'); });
   input.addEventListener('input', function () {
@@ -356,11 +394,9 @@
     msg.textContent = '';
     if (v.length === 8 && ALPHA.test(v)) submit();
   });
-  input.focus();
-  paint();
 
   async function submit() {
-    if (busy) return;
+    if (busy || !box) return;
     var code = normalize(input.value);
     if (!ALPHA.test(code)) {
       otp.classList.add('bad');
@@ -389,7 +425,36 @@
     }
   }
 
+  $('discard').addEventListener('click', function () {
+    if (ls && key) ls.removeItem(key);
+    rec = null;
+    showEmpty('Parts discarded', 'Nothing is left on this phone. Scan the first QR code again to restart.');
+    $('state').textContent = 'Erased';
+  });
+
+  window.addEventListener('storage', function (e) {
+    if (!collecting || e.key !== key || !rec) return;
+    if (e.newValue === null) { collecting = false; paintParts(rec, 0, true); return; }
+    try {
+      var r = JSON.parse(e.newValue);
+      if (!r || r.n !== rec.n) return;
+      var fresh = 0;
+      for (var i = 1; i <= r.n; i++) if (r.p[i] && !rec.p[i]) fresh = i;
+      rec = r;
+      paintParts(rec, fresh, false);
+    } catch (er) { /* ignore */ }
+  });
+
+  window.addEventListener('hashchange', function () {
+    var p = location.hash.slice(1);
+    if (!p) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    route(p);
+  });
+
   $('form').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
   $('all').addEventListener('click', function () { if (shown) copy((shown.title ? shown.title + '\n\n' : '') + shown.body, 'Note'); });
   $('close').addEventListener('click', wipe);
+
+  route(payload);
 })();

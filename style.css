@@ -40,6 +40,15 @@ h1{font:650 28px/1.15 var(--display);letter-spacing:-.022em;margin:0 0 8px;word-
 .part small{font:500 11px/1 var(--sans);letter-spacing:.01em}
 .part.ok{border-style:solid;border-color:color-mix(in srgb,var(--ok) 55%,var(--line));color:var(--text);background:color-mix(in srgb,var(--ok) 9%,var(--surface))}
 .part.ok small{color:var(--ok)}
+.part{transition:border-color .25s,background .25s,color .25s}
+.part.pop{animation:part-pop .5s cubic-bezier(.22,1,.36,1)}
+@keyframes part-pop{0%{transform:scale(.9)}55%{transform:scale(1.05)}100%{transform:none}}
+#collect.done .hero-ico{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line));transition:color .25s,border-color .25s}
+.screen.leave{animation:scr-out .28s cubic-bezier(.4,0,1,1) forwards}
+.screen.enter{animation:scr-in .38s cubic-bezier(.22,1,.36,1)}
+@keyframes scr-out{to{opacity:0;transform:translateY(-12px)}}
+@keyframes scr-in{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.part.pop,.screen.leave,.screen.enter{animation:none}}
 .fine{margin:22px 0 0;font-size:13px;color:var(--text-3);text-align:center;line-height:1.5}
 
 .otp{position:relative}
